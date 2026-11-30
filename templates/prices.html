@@ -372,7 +372,7 @@
             <h3 class="price-group-title">{{ category }}</h3>
             <div class="price-rows">
               {% for p in items %}
-              <div class="price-row"><span class="price-name">{{ p.item_name }}</span><span class="price-value">{{ '{:,}'.format(p.price_rub).replace(',', ' ') }} ₽</span></div>
+              <div class="price-row"><span class="price-name">{{ p.title }}</span><span class="price-value">{{ '{:,}'.format(p.price | int).replace(',', ' ') }} ₽</span></div>
               {% endfor %}
             </div>
           </div>
@@ -397,7 +397,7 @@
             <h3 class="price-group-title">Абонемент</h3>
             <div class="price-rows">
               {% for p in items %}
-              <div class="price-row"><span class="price-name">{{ p.item_name }}</span><span class="price-value">{{ '{:,}'.format(p.price_rub).replace(',', ' ') }} ₽</span></div>
+              <div class="price-row"><span class="price-name">{{ p.title }}</span><span class="price-value">{{ '{:,}'.format(p.price | int).replace(',', ' ') }} ₽</span></div>
               {% endfor %}
             </div>
           </div>

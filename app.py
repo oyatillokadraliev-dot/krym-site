@@ -225,7 +225,7 @@ def fetch_prices_by_category(branch):
     conn.close()
     grouped = {}
     for row in rows:
-        grouped.setdefault(row["category"], []).append(row)
+        grouped.setdefault(row["group_title"], []).append(row)
     return grouped
 
 
@@ -600,7 +600,7 @@ def admin_trainer_delete(trainer_id):
 def admin_prices():
     conn = get_connection()
     rows = conn.execute(
-        "SELECT * FROM prices WHERE branch = 'nachalovskoe' ORDER BY category, sort_order"
+        "SELECT * FROM prices WHERE branch = 'nachalovskoe' ORDER BY group_title, sort_order"
     ).fetchall()
     conn.close()
     return render_template("admin/prices.html", prices=rows)
@@ -612,7 +612,7 @@ def admin_price_new():
     if request.method == "POST":
         conn = get_connection()
         conn.execute(
-            "INSERT INTO prices (branch, category, item_name, price_rub, sort_order) VALUES ('nachalovskoe', ?, ?, ?, ?)",
+            "INSERT INTO prices (branch, group_title, title, price, sort_order) VALUES ('nachalovskoe', ?, ?, ?, ?)",
             (
                 request.form["category"],
                 request.form["item_name"],
@@ -633,7 +633,7 @@ def admin_price_edit(price_id):
     conn = get_connection()
     if request.method == "POST":
         conn.execute(
-            "UPDATE prices SET category=?, item_name=?, price_rub=?, sort_order=? WHERE id=?",
+            "UPDATE prices SET group_title=?, title=?, price=?, sort_order=? WHERE id=?",
             (
                 request.form["category"],
                 request.form["item_name"],

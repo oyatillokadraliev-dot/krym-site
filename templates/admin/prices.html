@@ -26,13 +26,13 @@
       <tbody>
         {% for p in prices %}
         <tr>
-          <td>{{ p.category }}</td>
-          <td>{{ p.item_name }}</td>
-          <td>{{ p.price_rub }} ₽</td>
+          <td>{{ p.group_title }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }} ₽</td>
           <td>{{ p.sort_order }}</td>
           <td class="admin-table-actions">
             <a href="{{ url_for('admin_price_edit', price_id=p.id) }}" class="admin-btn admin-btn-sm">Изменить</a>
-            <form method="post" action="{{ url_for('admin_price_delete', price_id=p.id) }}" onsubmit="return confirm('Удалить позицию «{{ p.item_name }}»?');">
+            <form method="post" action="{{ url_for('admin_price_delete', price_id=p.id) }}" onsubmit="return confirm('Удалить позицию «{{ p.title }}»?');">
               <button type="submit" class="admin-btn admin-btn-sm admin-btn-danger">Удалить</button>
             </form>
           </td>

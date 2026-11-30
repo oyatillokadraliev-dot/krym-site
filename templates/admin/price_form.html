@@ -8,17 +8,17 @@
   <form method="post" class="admin-form">
     <div class="admin-field">
       <label for="category">Раздел (например «Бассейн», «Бокс»)</label>
-      <input type="text" id="category" name="category" required value="{{ price.category if price else '' }}">
+      <input type="text" id="category" name="category" required value="{{ price.group_title if price else '' }}">
     </div>
 
     <div class="admin-field">
       <label for="item_name">Название позиции</label>
-      <input type="text" id="item_name" name="item_name" required value="{{ price.item_name if price else '' }}">
+      <input type="text" id="item_name" name="item_name" required value="{{ price.title if price else '' }}">
     </div>
 
     <div class="admin-field">
       <label for="price_rub">Цена, ₽</label>
-      <input type="number" id="price_rub" name="price_rub" required min="0" value="{{ price.price_rub if price else '' }}">
+      <input type="number" id="price_rub" name="price_rub" required min="0" value="{{ price.price if price else '' }}">
     </div>
 
     <div class="admin-field">
