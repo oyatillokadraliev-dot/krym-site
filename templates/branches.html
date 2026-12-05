@@ -91,7 +91,7 @@
           {% for d in data.babajka.directions %}
           <div class="direction-card" style="background: var(--ink-soft);">
             <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
-            <h3 class="direction-name" style="color: var(--paper);">{{ d.name }}</h3>
+            <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
             <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
           </div>
           {% endfor %}
@@ -342,7 +342,7 @@
           {% for d in data.nachalovskoe.directions %}
           <div class="direction-card" style="background: var(--ink-soft);">
             <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
-            <h3 class="direction-name" style="color: var(--paper);">{{ d.name }}</h3>
+            <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
             <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
           </div>
           {% endfor %}
@@ -445,24 +445,21 @@
       </div>
     </section>
 
-    <!-- Гостиничные номера -->
+    <!-- Солярий -->
     <section style="background: var(--paper-dim);">
       <div class="container">
         <div class="feature-split">
           <div>
-            <span class="section-tag" style="color: var(--amber-deep)">Проживание</span>
-            <h2 class="section-title" style="max-width: 18ch; margin-bottom: 24px;">Гостиничные номера</h2>
+            <span class="section-tag" style="color: var(--amber-deep)">Солярий</span>
+            <h2 class="section-title" style="max-width: 18ch; margin-bottom: 24px;">Солярий</h2>
             <p class="section-desc" style="max-width: 44ch;">
-              Вы с другого города и негде остаться? У нас есть
-              гостиничные номера прямо на территории филиала — удобно,
-              если приехали на тренировки издалека или просто хотите
-              остаться на несколько дней. Количество номеров, условия
-              проживания и цены уточняйте по телефону филиала.
+              Оборудование для солярия, где можно загорать — прямо на
+              территории филиала.
             </p>
             <a href="tel:+78512491698" class="btn btn-dark" style="margin-top: 24px;">Уточнить по телефону</a>
           </div>
           <div class="photo-block photo-block-hotel">
-            <div class="photo-block-label">Гостиничные номера</div>
+            <div class="photo-block-label">Солярий</div>
           </div>
         </div>
       </div>
