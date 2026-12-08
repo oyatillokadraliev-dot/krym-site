@@ -461,17 +461,19 @@ p {
 /* ===========================================================
    Видеообзор на первом экране (до основного Hero)
 =========================================================== */
-.video-hero {
-  position: relative;
-  height: 100svh;
-  min-height: 540px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ink);
-  color: var(--paper);
-  overflow: hidden;
-  padding: 0;
+@media (max-width: 760px) {
+  .video-hero {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    margin-top: 64px; /* чтобы прозрачный хэдер не перекрывал верх кадра */
+  }
+  .video-hero-scroll {
+    width: 38px;
+    height: 38px;
+    bottom: 12px;
+    font-size: 14px;
+  }
 }
 .video-hero-media {
   position: absolute;
