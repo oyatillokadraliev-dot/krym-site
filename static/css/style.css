@@ -802,19 +802,11 @@ section {
   background: var(--line);
   border: 1px solid var(--line);
 }
-
 @media (max-width: 900px) {
   .directions-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-
-@media (max-width: 600px) {
-  .directions-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .direction-card {
   background: var(--paper);
   padding: 40px 32px;
@@ -824,21 +816,17 @@ section {
   min-height: 260px;
   transition: background 260ms var(--ease-out);
 }
-
 .direction-card:hover {
   background: var(--paper-dim);
 }
-
 .direction-num {
   font-family: var(--font-display);
   font-size: 14px;
   color: var(--amber-deep);
 }
-
 .direction-name {
   font-size: 24px;
 }
-
 .direction-desc {
   font-family: var(--font-text);
   text-transform: none;
@@ -848,7 +836,38 @@ section {
   line-height: 1.6;
   margin-top: auto;
 }
-
+.directions-slider-controls {
+  display: none;
+}
+@media (max-width: 760px) {
+  .directions-grid.slider-track {
+    display: flex;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    padding-bottom: 4px;
+  }
+  .directions-grid.slider-track .direction-card {
+    flex: 0 0 74vw;
+    max-width: 280px;
+    min-height: 170px;
+    padding: 22px 20px;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .directions-grid.slider-track .direction-name {
+    font-size: 20px;
+  }
+  .directions-grid.slider-track .direction-desc {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .directions-slider-controls {
+    display: flex;
+    margin-top: 18px;
+  }
+}
 .directions-cta {
   display: flex;
   justify-content: center;
