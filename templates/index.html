@@ -4,8 +4,30 @@
 {% block description %}Спортивный комплекс «Крым»: два филиала, единоборства, бассейн, тренажёрный зал, запись онлайн.{% endblock %}
 
 {% block content %}
+
+    <!-- ============ ВИДЕООБЗОР (ПЕРВЫЙ ЭКРАН) ============ -->
+  <section class="video-hero" aria-label="Видеообзор спортивного комплекса Крым">
+    <video class="video-hero-media" autoplay muted loop playsinline preload="metadata" poster="{{ url_for('static', filename='img/logo.jpg') }}">
+      <source src="{{ url_for('static', filename='video/hero-krym.mp4') }}" type="video/mp4">
+    </video>
+    <div class="video-hero-overlay" aria-hidden="true"></div>
+    <div class="container video-hero-inner">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Спортивный комплекс «Крым» · Астрахань
+      </div>
+      <h2 class="video-hero-title">
+        пространство<br>
+        <span style="color: var(--amber);">для твоих побед</span>
+      </h2>
+    </div>
+    <a href="#hero-main" class="video-hero-scroll" aria-label="Листать вниз">
+      <span>↓</span>
+    </a>
+  </section>
+
   <!-- ============ HERO ============ -->
-  <section class="hero">
+  <section class="hero" id="hero-main">
     <div class="hero-columns" aria-hidden="true">
       <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
