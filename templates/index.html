@@ -234,6 +234,43 @@
     </div>
   </section>
 
+  <!-- ============ НАПРАВЛЕНИЯ ============ -->
+  <section id="directions" style="background: var(--paper-dim);">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-number">02</span>
+        <div>
+          <span class="section-tag">Групповые занятия</span>
+          <h2 class="section-title">Выбери своё направление</h2>
+        </div>
+        <p class="section-desc">
+          Единоборства, бассейн и тренажёрный зал — выберите филиал
+          и направление, которое вам подходит. Актуальные цены и
+          варианты абонементов — на странице цен.
+        </p>
+      </div>
+      <div class="slider" data-slider>
+        <div class="directions-grid slider-track" data-slider-track>
+          {% for d in directions %}
+          <div class="direction-card">
+            <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
+            <h3 class="direction-name">{{ d.title }}</h3>
+            <p class="direction-desc">{{ d.description }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="slider-controls directions-slider-controls">
+          <button class="slider-arrow" data-slider-prev aria-label="Предыдущие направления">←</button>
+          <button class="slider-arrow" data-slider-next aria-label="Следующие направления">→</button>
+        </div>
+      </div>
+      <div class="directions-cta">
+        <a href="/prices" class="btn btn-dark">Смотреть все цены</a>
+      </div>
+    </div>
+  </section>
+
+
   <!-- ============ ТРЕНЕРЫ ============ -->
   <section id="trainers">
     <div class="container">
@@ -301,6 +338,9 @@
           <span class="section-tag" style="color: var(--amber)">После тренировки</span>
           <h2 class="section-title">Отдых и восстановление</h2>
         </div>
+                <p class="section-desc" style="color: rgba(250,248,245,0.6)">
+          У нас есть всё необходимое для полноценного восстановления после занятий.
+        </p>
       </div>
 
       <!-- Галерея фото: сауна, солярий, зона отдыха -->
@@ -349,6 +389,27 @@
         {% else %}
         <p class="section-desc">Отзывов пока нет — станьте первым.</p>
         {% endfor %}
+      </div>
+    </div>
+  </section>
+
+    <!-- ============ ГОСТИНИЦА ============ -->
+  <section id="hotel" style="background: var(--paper-dim);">
+    <div class="container">
+      <div class="feature-split">
+        <div>
+          <span class="section-tag" style="color: var(--amber-deep)">Проживание</span>
+          <h2 class="section-title" style="max-width: 18ch; margin-bottom: 24px;">Вы с другого города и негде остаться?</h2>
+          <p class="section-desc" style="max-width: 44ch; margin-bottom: 28px;">
+            На территории нашего филиала на Началовском шоссе есть гостиничные
+            номера — удобно, если приехали издалека или хотите задержаться после
+            тренировок. Подробности и бронирование — по телефону филиала.
+          </p>
+          <a href="/branches#nachalovskoe" class="btn btn-dark">Подробнее о филиале</a>
+        </div>
+        <div class="photo-block photo-block-hotel">
+          <div class="photo-block-label">Гостиничные номера</div>
+        </div>
       </div>
     </div>
   </section>
