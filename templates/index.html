@@ -111,8 +111,8 @@
     </div>
   </section>
 
-  <!-- ============ НАПРАВЛЕНИЯ ============ -->
-  <section id="directions">
+ <!-- ============ НАПРАВЛЕНИЯ ============ -->
+  <section id="directions" style="background: var(--paper-dim);">
     <div class="container">
       <div class="section-head">
         <span class="section-number">02</span>
@@ -126,56 +126,26 @@
           варианты абонементов — на странице цен.
         </p>
       </div>
-
-      <div class="directions-grid">
-        <div class="direction-card">
-          <span class="direction-num">01</span>
-          <h3 class="direction-name">Бокс</h3>
-          <p class="direction-desc">Групповые тренировки, абонементы на 12 занятий или разовое посещение.</p>
+      <div class="slider" data-slider>
+        <div class="directions-grid slider-track" data-slider-track>
+          {% for d in directions %}
+          <div class="direction-card">
+            <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
+            <h3 class="direction-name">{{ d.title }}</h3>
+            <p class="direction-desc">{{ d.description }}</p>
+          </div>
+          {% endfor %}
         </div>
-        <div class="direction-card">
-          <span class="direction-num">02</span>
-          <h3 class="direction-name">Тайский бокс</h3>
-          <p class="direction-desc">Групповые тренировки, абонементы на 12 занятий или разовое посещение.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">03</span>
-          <h3 class="direction-name">Вольная борьба</h3>
-          <p class="direction-desc">Групповые тренировки, абонементы на 12 занятий или разовое посещение.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">04</span>
-          <h3 class="direction-name">Грэпплинг</h3>
-          <p class="direction-desc">Групповые тренировки, абонементы на 16 занятий или разовое посещение.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">05</span>
-          <h3 class="direction-name">Универсальный бой</h3>
-          <p class="direction-desc">Групповые тренировки, абонементы на 12 занятий или разовое посещение.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">06</span>
-          <h3 class="direction-name">Бассейн</h3>
-          <p class="direction-desc">Свободное плавание, аквааэробика, обучение плаванию взрослых и детей.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">07</span>
-          <h3 class="direction-name">Тренажёрный зал</h3>
-          <p class="direction-desc">Свободный доступ по абонементу, дневные и вечерние тарифы.</p>
-        </div>
-        <div class="direction-card">
-          <span class="direction-num">08</span>
-          <h3 class="direction-name">Фитнес-аэробика</h3>
-          <p class="direction-desc">Групповые занятия по абонементу или разовое посещение.</p>
+        <div class="slider-controls directions-slider-controls">
+          <button class="slider-arrow" data-slider-prev aria-label="Предыдущие направления">←</button>
+          <button class="slider-arrow" data-slider-next aria-label="Следующие направления">→</button>
         </div>
       </div>
-
       <div class="directions-cta">
         <a href="/prices" class="btn btn-dark">Смотреть все цены</a>
       </div>
     </div>
   </section>
-
   <!-- ============ ТРЕНАЖЁРНЫЙ ЗАЛ ============ -->
   <section id="gym">
     <div class="container">
@@ -230,42 +200,6 @@
         <div class="photo-block photo-block-equipment">
           <div class="photo-block-label">Солярий</div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ НАПРАВЛЕНИЯ ============ -->
-  <section id="directions" style="background: var(--paper-dim);">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-number">02</span>
-        <div>
-          <span class="section-tag">Групповые занятия</span>
-          <h2 class="section-title">Выбери своё направление</h2>
-        </div>
-        <p class="section-desc">
-          Единоборства, бассейн и тренажёрный зал — выберите филиал
-          и направление, которое вам подходит. Актуальные цены и
-          варианты абонементов — на странице цен.
-        </p>
-      </div>
-      <div class="slider" data-slider>
-        <div class="directions-grid slider-track" data-slider-track>
-          {% for d in directions %}
-          <div class="direction-card">
-            <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
-            <h3 class="direction-name">{{ d.title }}</h3>
-            <p class="direction-desc">{{ d.description }}</p>
-          </div>
-          {% endfor %}
-        </div>
-        <div class="slider-controls directions-slider-controls">
-          <button class="slider-arrow" data-slider-prev aria-label="Предыдущие направления">←</button>
-          <button class="slider-arrow" data-slider-next aria-label="Следующие направления">→</button>
-        </div>
-      </div>
-      <div class="directions-cta">
-        <a href="/prices" class="btn btn-dark">Смотреть все цены</a>
       </div>
     </div>
   </section>
