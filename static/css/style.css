@@ -461,19 +461,18 @@ p {
 /* ===========================================================
    Видеообзор на первом экране (до основного Hero)
 =========================================================== */
-@media (max-width: 760px) {
-  .video-hero {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    margin-top: 64px; /* чтобы прозрачный хэдер не перекрывал верх кадра */
-  }
-  .video-hero-scroll {
-    width: 38px;
-    height: 38px;
-    bottom: 12px;
-    font-size: 14px;
-  }
+.video-hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+  padding: 0;
 }
 .video-hero-media {
   position: absolute;
@@ -482,7 +481,6 @@ p {
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  transform: scale(1.01);
 }
 .video-hero-overlay {
   position: absolute;
@@ -496,34 +494,16 @@ p {
   );
   pointer-events: none;
 }
-.video-hero-inner {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.video-hero-title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(40px, 7.5vw, 104px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.92);
-  max-width: 15ch;
-  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-}
 .video-hero-scroll {
   position: absolute;
-  bottom: 32px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.55);
+  border: 1px dashed rgba(255, 255, 255, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -540,7 +520,28 @@ p {
 }
 @keyframes scrollBounce {
   0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, 7px); }
+  50% { transform: translate(-50%, 6px); }
+}
+
+@media (max-width: 768px) {
+  .video-hero {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    margin-top: 66px;
+  }
+  .video-hero-media {
+    position: relative;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+  .video-hero-scroll {
+    width: 36px;
+    height: 36px;
+    bottom: 10px;
+    font-size: 14px;
+  }
 }
 
 
