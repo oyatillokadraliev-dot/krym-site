@@ -527,14 +527,18 @@ p {
   .video-hero {
     height: auto;
     min-height: 0;
-    aspect-ratio: 16 / 9;
-    margin-top: 66px;
+    aspect-ratio: auto;
+    margin-top: 0;
+    padding-top: 68px;
+    background: var(--ink);
   }
   .video-hero-media {
     position: relative;
+    display: block;
+    width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
-    object-fit: contain;
+    object-fit: cover;
   }
   .video-hero-scroll {
     width: 36px;
@@ -542,7 +546,15 @@ p {
     bottom: 10px;
     font-size: 14px;
   }
+  .hero {
+    min-height: auto;
+  }
+  .hero-inner {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
 }
+
 
 
 /* ===========================================================
