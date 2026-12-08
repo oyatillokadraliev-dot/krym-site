@@ -528,9 +528,9 @@ p {
     height: auto;
     min-height: 0;
     aspect-ratio: auto;
-    margin-top: 0;
-    padding-top: 68px;
-    background: var(--ink);
+    margin-top: 68px;
+    padding-top: 0;
+    background: var(--paper);
   }
   .video-hero-media {
     position: relative;
@@ -546,15 +546,7 @@ p {
     bottom: 10px;
     font-size: 14px;
   }
-  .hero {
-    min-height: auto;
-  }
-  .hero-inner {
-    padding-top: 28px;
-    padding-bottom: 56px;
-  }
 }
-
 
 
 /* ===========================================================
@@ -2277,4 +2269,13 @@ a.booking-row-link:hover {
   display: flex;
   gap: 8px;
   flex: 0 0 auto;
+}
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto !important;
+  }
+  .hero-inner {
+    padding-top: 24px !important;
+    padding-bottom: 48px !important;
+  }
 }
