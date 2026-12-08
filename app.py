@@ -254,8 +254,17 @@ def fetch_reviews(branch=None, only_published=True):
 @app.route("/")
 def index():
     reviews = fetch_reviews(only_published=True)[:3]
-    return render_template("index.html", reviews=reviews)
-
+    conn = get_connection()
+    directions = conn.execute(
+        """
+        SELECT title, MIN(description) AS description, MIN(sort_order) AS ord
+        FROM directions
+        GROUP BY title
+        ORDER BY ord
+        """
+    ).fetchall()
+    conn.close()
+    return render_template("index.html", reviews=reviews, directions=directions)
 
 @app.route("/prices")
 def prices():
