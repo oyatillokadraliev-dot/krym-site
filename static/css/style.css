@@ -2273,9 +2273,11 @@ a.booking-row-link:hover {
 @media (max-width: 768px) {
   .hero {
     min-height: auto !important;
+    padding-top: 28px !important;
+    padding-bottom: 56px !important;
   }
   .hero-inner {
-    padding-top: 24px !important;
-    padding-bottom: 48px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
   }
 }
