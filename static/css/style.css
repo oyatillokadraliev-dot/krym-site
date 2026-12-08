@@ -489,8 +489,8 @@ p {
   background: linear-gradient(
     to bottom,
     rgba(10, 10, 10, 0.55) 0%,
-    rgba(10, 10, 10, 0.35) 50%,
-    rgba(10, 10, 10, 0.78) 100%
+    rgba(10, 10, 10, 0.12) 45%,
+    rgba(10, 10, 10, 0.65) 100%
   );
   pointer-events: none;
 }
