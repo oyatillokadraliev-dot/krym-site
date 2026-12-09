@@ -2281,3 +2281,28 @@ a.booking-row-link:hover {
     padding-bottom: 0 !important;
   }
 }
+/* Отступ для уведомлений (flash), чтобы не перекрывали фиксированную шапку */
+.flash-stack,
+.flash-messages,
+[class*="flash"] {
+  position: relative;
+  z-index: 90;
+}
+body > .flash-stack,
+body > .container > .flash-stack,
+main > .flash-stack,
+main > .container > .flash-stack {
+  margin-top: 88px !important;
+  margin-bottom: -40px;
+}
+@media (max-width: 768px) {
+  body > .flash-stack,
+  body > .container > .flash-stack,
+  main > .flash-stack,
+  main > .container > .flash-stack {
+    margin-top: 80px !important;
+    margin-bottom: -24px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
