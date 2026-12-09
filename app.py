@@ -612,7 +612,7 @@ def client_book_training(training_id):
             return redirect(url_for("branches"))
         try:
             service = FitnessClubService(branch="babajka", log_fn=log_integration_call)
-            usertoken = service.get_client_usertoken(client["phone"], client["name"])
+            usertoken = service.get_client_usertoken(client["phone"])
             if not usertoken:
                 conn.close()
                 flash(
