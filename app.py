@@ -363,6 +363,14 @@ def fetch_reviews(branch=None, only_published=True):
 def index():
     reviews = fetch_reviews(only_published=True)[:3]
     conn = get_connection()
+    directions = conn.execute(
+        """
+        SELECT title, MIN(description) AS description, MIN(sort_order) AS ord
+        FROM directions
+        GROUP BY title
+        ORDER BY ord
+        """
+    ).fetchall()
     trainers = conn.execute(
         """
         SELECT MIN(id) AS id, name, MIN(sport) AS sport, MAX(photo_path) AS photo_path, MIN(sort_order) AS ord
@@ -371,12 +379,8 @@ def index():
         ORDER BY ord, id
         """
     ).fetchall()
-    trainers = conn.execute(
-        "SELECT * FROM trainers ORDER BY sort_order, id"
-    ).fetchall()
     conn.close()
     return render_template("index.html", reviews=reviews, directions=directions, trainers=trainers)
-
 @app.route("/prices")
 def prices():
     nach_prices = fetch_prices_by_category("nachalovskoe")
