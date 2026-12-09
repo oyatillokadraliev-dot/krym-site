@@ -2306,3 +2306,21 @@ main > .container > .flash-stack {
     padding-right: 16px;
   }
 }
+@media (max-width: 768px) {
+  .account-wrap,
+  .auth-wrap {
+    padding-top: 96px !important;
+  }
+}
+/* Исправление кликабельности мобильного меню поверх затемнения */
+@media (max-width: 960px) {
+  .nav-scrim {
+    z-index: 98 !important;
+  }
+  .main-nav {
+    z-index: 105 !important;
+  }
+  .nav-toggle {
+    z-index: 110 !important;
+  }
+}
