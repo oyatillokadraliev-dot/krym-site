@@ -1,3 +1,6 @@
+import json
+import uuid
+import urllib.request
 import os
 import functools
 import logging
@@ -17,6 +20,58 @@ from integrations.fitness1c.client import (
 from integrations.fitness1c.sync import sync_schedule_from_1c
 
 app = Flask(__name__)
+TRAINER_UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads", "trainers")
+ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+CLOUDINARY_UPLOAD_PRESET = os.environ.get("CLOUDINARY_UPLOAD_PRESET", "").strip()
+
+
+def _upload_to_cloudinary(file_bytes, filename, content_type):
+    url = f"https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/image/upload"
+    boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="upload_preset"\r\n\r\n'
+        f"{CLOUDINARY_UPLOAD_PRESET}\r\n"
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+        f"Content-Type: {content_type or 'image/jpeg'}\r\n\r\n"
+    ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        return data.get("secure_url")
+
+
+def save_trainer_photo(file_storage):
+    if not file_storage or not file_storage.filename:
+        return None
+    ext = file_storage.filename.rsplit(".", 1)[-1].lower() if "." in file_storage.filename else ""
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        return None
+
+    if CLOUDINARY_CLOUD_NAME and CLOUDINARY_UPLOAD_PRESET:
+        try:
+            file_bytes = file_storage.read()
+            secure_url = _upload_to_cloudinary(
+                file_bytes, f"{uuid.uuid4().hex}.{ext}", file_storage.mimetype
+            )
+            if secure_url:
+                return secure_url
+        except Exception:
+            logger.exception("[cloudinary] Ошибка при загрузке фото тренера")
+            return None
+
+    os.makedirs(TRAINER_UPLOAD_FOLDER, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    file_storage.save(os.path.join(TRAINER_UPLOAD_FOLDER, filename))
+    return f"uploads/trainers/{filename}"
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
 
 logger = logging.getLogger("app")
@@ -263,8 +318,11 @@ def index():
         ORDER BY ord
         """
     ).fetchall()
+    trainers = conn.execute(
+        "SELECT * FROM trainers ORDER BY sort_order, id"
+    ).fetchall()
     conn.close()
-    return render_template("index.html", reviews=reviews, directions=directions)
+    return render_template("index.html", reviews=reviews, directions=directions, trainers=trainers)
 
 @app.route("/prices")
 def prices():
@@ -545,15 +603,17 @@ def admin_trainers():
 @login_required
 def admin_trainer_new():
     if request.method == "POST":
+        photo_path = save_trainer_photo(request.files.get("photo"))
         conn = get_connection()
         conn.execute(
-            "INSERT INTO trainers (branch, name, sport, bio, sort_order) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO trainers (branch, name, sport, bio, sort_order, photo_path) VALUES (?, ?, ?, ?, ?, ?)",
             (
                 request.form["branch"],
                 request.form["name"],
                 request.form["sport"],
                 request.form.get("bio", ""),
                 int(request.form.get("sort_order") or 0),
+                photo_path,
             ),
         )
         conn.commit()
@@ -567,15 +627,19 @@ def admin_trainer_new():
 @login_required
 def admin_trainer_edit(trainer_id):
     conn = get_connection()
+    trainer = conn.execute("SELECT * FROM trainers WHERE id=?", (trainer_id,)).fetchone()
     if request.method == "POST":
+        new_photo = save_trainer_photo(request.files.get("photo"))
+        photo_path = new_photo if new_photo else (trainer["photo_path"] if trainer else None)
         conn.execute(
-            "UPDATE trainers SET branch=?, name=?, sport=?, bio=?, sort_order=? WHERE id=?",
+            "UPDATE trainers SET branch=?, name=?, sport=?, bio=?, sort_order=?, photo_path=? WHERE id=?",
             (
                 request.form["branch"],
                 request.form["name"],
                 request.form["sport"],
                 request.form.get("bio", ""),
                 int(request.form.get("sort_order") or 0),
+                photo_path,
                 trainer_id,
             ),
         )
@@ -583,11 +647,8 @@ def admin_trainer_edit(trainer_id):
         conn.close()
         flash("Тренер обновлён.")
         return redirect(url_for("admin_trainers"))
-
-    trainer = conn.execute("SELECT * FROM trainers WHERE id=?", (trainer_id,)).fetchone()
     conn.close()
     return render_template("admin/trainer_form.html", trainer=trainer)
-
 
 @app.route("/admin/trainers/<int:trainer_id>/delete", methods=["POST"])
 @login_required
