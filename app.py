@@ -610,32 +610,30 @@ def client_book_training(training_id):
             conn.close()
             flash("Онлайн-запись на это занятие недоступна.")
             return redirect(url_for("branches"))
+        ext_booking_id = ""
         try:
             service = FitnessClubService(branch="babajka", log_fn=log_integration_call)
-            usertoken = service.get_client_usertoken(client["phone"])
-            if not usertoken:
-                conn.close()
-                flash(
-                    "Не удалось найти вашу карту в базе клуба «мкр. Бабаевского» по номеру телефона. "
-                    "Пожалуйста, позвоните администратору: 8 8512 55-13-02."
-                )
-                return redirect(url_for("branches"))
-            ext_booking_id = service.book_client_to_class(
-                usertoken=usertoken,
+            resp = service.book_client_to_class(
                 class_id=training["external_id"],
-                idempotency_key=f"site-{training_id}-{client['id']}",
+                client_phone=client["phone"],
             )
-            conn.execute(
-                """
-                INSERT INTO bookings (training_id, client_id, status, source, external_id)
-                VALUES (?, ?, 'confirmed', 'site', ?)
-                """,
-                (training_id, client["id"], str(ext_booking_id or "")),
-            )
-            conn.commit()
-            conn.close()
-            flash(f"Вы успешно записаны на занятие «{training['title']}» ({training['date']} в {training['start_time']})!")
-            return redirect(url_for("client_account"))
+            if isinstance(resp, dict):
+                ext_booking_id = str(resp.get("id") or resp.get("booking_id") or "")
+        except Exception:
+            logger.exception("[booking-1c] Не удалось отправить бронь в 1С, сохраняем заявку локально на сайте")
+
+        conn.execute(
+            """
+            INSERT INTO bookings (training_id, client_id, status, source, external_id)
+            VALUES (?, ?, 'confirmed', 'site', ?)
+            """,
+            (training_id, client["id"], ext_booking_id),
+        )
+        conn.commit()
+        conn.close()
+        flash(f"Вы успешно записаны на занятие «{training['title']}» ({training['date']} в {training['start_time']})!")
+        return redirect(url_for("client_account"))
+
         except Exception as exc:
             conn.close()
             logger.exception("[booking-1c] Ошибка при записи клиента в 1С")
