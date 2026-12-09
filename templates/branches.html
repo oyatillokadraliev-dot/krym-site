@@ -224,8 +224,18 @@
                   {% if item.trainer_name %}<div class="schedule-trainer">{{ item.trainer_name }}</div>{% endif %}
                 </div>
                 <div class="schedule-trainer">{{ item.room_title or '—' }}</div>
-                <div class="schedule-branch">
-                  {% if item.booking_online %}Доступна{% else %}Недоступна{% endif %}
+                              <div class="schedule-branch">
+                  {% if item.booking_online %}
+                    {% if session.get('client_id') %}
+                      <form method="post" action="{{ url_for('client_book_training', training_id=item.id) }}" style="margin: 0;">
+                        <button type="submit" class="btn btn-primary" style="padding: 8px 14px; font-size: 11px;">Записаться</button>
+                      </form>
+                    {% else %}
+                      <a href="{{ url_for('client_login', next='/branches#babajka') }}" class="btn btn-dark" style="padding: 8px 14px; font-size: 11px;">Записаться</a>
+                    {% endif %}
+                  {% else %}
+                    <span style="color: #888;">Недоступна</span>
+                  {% endif %}
                 </div>
               </div>
               {% endfor %}
@@ -382,7 +392,11 @@
         <div class="section-head">
           <span class="section-number">01</span>
           <div>
-                  <div class="slider" data-slider>
+            <span class="section-tag" style="color: var(--amber)">Направления</span>
+            <h2 class="section-title">Чем заняться на Началовском шоссе</h2>
+          </div>
+        </div>
+        <div class="slider" data-slider>
           <div class="directions-grid slider-track" data-slider-track style="border-color: var(--line-on-dark); background: var(--line-on-dark);">
             {% for d in data.nachalovskoe.directions %}
             <div class="direction-card" style="background: var(--ink-soft); border-color: var(--line-on-dark);">
@@ -421,11 +435,21 @@
           <div class="schedule-row is-head">
             <div>Время</div>
             <div>Занятие</div>
+            <div>Запись</div>
           </div>
-          {% for item in nach_pool_main %}
+                {% for item in nach_pool_main %}
           <div class="schedule-row">
             <div class="schedule-time">{{ item.time_range }}</div>
             <div><div class="schedule-class">{{ item.class_name }}</div></div>
+            <div class="schedule-branch">
+              {% if session.get('client_id') %}
+                <form method="post" action="{{ url_for('client_book_schedule_item', item_id=item.id) }}" style="margin: 0;">
+                  <button type="submit" class="btn btn-primary" style="padding: 8px 14px; font-size: 11px;">Записаться</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('client_login', next='/branches#nachalovskoe') }}" class="btn btn-dark" style="padding: 8px 14px; font-size: 11px;">Записаться</a>
+              {% endif %}
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -437,11 +461,21 @@
           <div class="schedule-row is-head">
             <div>Время</div>
             <div>Занятие</div>
+             <div>Запись</div>
           </div>
-          {% for item in nach_pool_mon %}
+                   {% for item in nach_pool_mon %}
           <div class="schedule-row">
             <div class="schedule-time">{{ item.time_range }}</div>
             <div><div class="schedule-class">{{ item.class_name }}</div></div>
+            <div class="schedule-branch">
+              {% if session.get('client_id') %}
+                <form method="post" action="{{ url_for('client_book_schedule_item', item_id=item.id) }}" style="margin: 0;">
+                  <button type="submit" class="btn btn-primary" style="padding: 8px 14px; font-size: 11px;">Записаться</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('client_login', next='/branches#nachalovskoe') }}" class="btn btn-dark" style="padding: 8px 14px; font-size: 11px;">Записаться</a>
+              {% endif %}
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -453,11 +487,21 @@
           <div class="schedule-row is-head">
             <div>Время</div>
             <div>Дни</div>
+            <div>Запись</div>
           </div>
-          {% for item in nach_boxing %}
+                    {% for item in nach_boxing %}
           <div class="schedule-row">
             <div class="schedule-time">{{ item.time_range }}</div>
             <div><div class="schedule-class">{{ item.days }}</div></div>
+            <div class="schedule-branch">
+              {% if session.get('client_id') %}
+                <form method="post" action="{{ url_for('client_book_schedule_item', item_id=item.id) }}" style="margin: 0;">
+                  <button type="submit" class="btn btn-primary" style="padding: 8px 14px; font-size: 11px;">Записаться</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('client_login', next='/branches#nachalovskoe') }}" class="btn btn-dark" style="padding: 8px 14px; font-size: 11px;">Записаться</a>
+              {% endif %}
+            </div>
           </div>
           {% endfor %}
         </div>
@@ -496,7 +540,8 @@
     </section>
 
     <!-- Солярий и гостиница -->
-
+           <section style="background: var(--paper-dim);">
+      <div class="container">
         <div class="feature-split is-reverse" id="nachalovskoe-hotel">
           <div>
             <span class="section-tag" style="color: var(--amber-deep)">Гостиница</span>
