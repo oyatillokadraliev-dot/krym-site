@@ -22,31 +22,32 @@ from integrations.fitness1c.sync import sync_schedule_from_1c
 app = Flask(__name__)
 TRAINER_UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads", "trainers")
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
-CLOUDINARY_UPLOAD_PRESET = os.environ.get("CLOUDINARY_UPLOAD_PRESET", "").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "oyatillokadraliev-dot/krym-site").strip()
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
 
 
-def _upload_to_cloudinary(file_bytes, filename, content_type):
-    url = f"https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/image/upload"
-    boundary = f"----WebKitFormBoundary{uuid.uuid4().hex}"
-    body = (
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="upload_preset"\r\n\r\n'
-        f"{CLOUDINARY_UPLOAD_PRESET}\r\n"
-        f"--{boundary}\r\n"
-        f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
-        f"Content-Type: {content_type or 'image/jpeg'}\r\n\r\n"
-    ).encode("utf-8") + file_bytes + f"\r\n--{boundary}--\r\n".encode("utf-8")
+def _upload_to_github(file_bytes, rel_path):
+    api_url = f"https://github.com{GITHUB_REPO}/contents/static/{rel_path}"
+    payload = json.dumps({
+        "message": f"Upload trainer photo {rel_path}",
+        "content": base64.b64encode(file_bytes).decode("ascii"),
+        "branch": GITHUB_BRANCH,
+    }).encode("utf-8")
 
     req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
-        method="POST",
+        api_url,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {GITHUB_TOKEN}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "krym-site-uploader",
+        },
+        method="PUT",
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        return data.get("secure_url")
+        return resp.status in (200, 201)
 
 
 def save_trainer_photo(file_storage):
@@ -56,22 +57,22 @@ def save_trainer_photo(file_storage):
     if ext not in ALLOWED_IMAGE_EXTENSIONS:
         return None
 
-    if CLOUDINARY_CLOUD_NAME and CLOUDINARY_UPLOAD_PRESET:
-        try:
-            file_bytes = file_storage.read()
-            secure_url = _upload_to_cloudinary(
-                file_bytes, f"{uuid.uuid4().hex}.{ext}", file_storage.mimetype
-            )
-            if secure_url:
-                return secure_url
-        except Exception:
-            logger.exception("[cloudinary] Ошибка при загрузке фото тренера")
-            return None
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    rel_path = f"uploads/trainers/{filename}"
+    file_bytes = file_storage.read()
 
     os.makedirs(TRAINER_UPLOAD_FOLDER, exist_ok=True)
-    filename = f"{uuid.uuid4().hex}.{ext}"
-    file_storage.save(os.path.join(TRAINER_UPLOAD_FOLDER, filename))
-    return f"uploads/trainers/{filename}"
+    with open(os.path.join(TRAINER_UPLOAD_FOLDER, filename), "wb") as f:
+        f.write(file_bytes)
+
+    if GITHUB_TOKEN:
+        try:
+            _upload_to_github(file_bytes, rel_path)
+        except Exception:
+            logger.exception("[github-upload] Не удалось отправить фото тренера в репозиторий")
+
+    return rel_path
+
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
 
 logger = logging.getLogger("app")
