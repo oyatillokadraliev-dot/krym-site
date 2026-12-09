@@ -1262,13 +1262,7 @@ init_db()
 try:
     from seed import seed
     seed()
-try:
-    from seed import seed
-    seed()
     sync_trainer_photos_from_disk()
-except Exception:
-    logger.exception("[seed] Не удалось выполнить автозаполнение БД при старте приложения")
-
 except Exception:
     logger.exception("[seed] Не удалось выполнить автозаполнение БД при старте приложения")
 
