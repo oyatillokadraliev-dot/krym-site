@@ -207,46 +207,23 @@
           <h2 class="section-title">Тренеры</h2>
         </div>
         <p class="section-desc">
-          Фотографии и описания тренеров заказчик предоставит
-          отдельно — ниже временные карточки для структуры страницы.
+          Опытные тренеры по единоборствам, плаванию и силовым тренировкам.
         </p>
       </div>
 
       <div class="slider" data-slider>
         <div class="trainers-row slider-track" data-slider-track>
+          {% for t in trainers %}
+          {% set img_src = t.photo_path if t.photo_path and t.photo_path.startswith('http') else (url_for('static', filename=t.photo_path) if t.photo_path else '') %}
           <div class="trainer-card">
-            <div class="trainer-photo">
+            <div class="trainer-photo"{% if img_src %} style="background-image: url('{{ img_src }}'); background-size: cover; background-position: center top;"{% endif %}>
               <div class="trainer-info">
-                <div class="trainer-name">Тренер 1</div>
-                <div class="trainer-sport">Бокс</div>
+                <div class="trainer-name">{{ t.name }}</div>
+                <div class="trainer-sport">{{ t.sport }}</div>
               </div>
             </div>
           </div>
-          <div class="trainer-card">
-            <div class="trainer-photo">
-              <div class="trainer-info">
-                <div class="trainer-name">Тренер 2</div>
-                <div class="trainer-sport">Единоборства</div>
-              </div>
-            </div>
-          </div>
-          <div class="trainer-card">
-            <div class="trainer-photo">
-              <div class="trainer-info">
-                <div class="trainer-name">Тренер 3</div>
-                <div class="trainer-sport">Тренажёрный зал</div>
-              </div>
-            </div>
-          </div>
-          <div class="trainer-card">
-            <div class="trainer-photo">
-              <div class="trainer-info">
-                <div class="trainer-name">Тренер 4</div>
-                <div class="trainer-sport">Функциональный тренинг</div>
-              </div>
-            </div>
-          </div>
-        </div>
+          {% endfor %}
         <div class="slider-controls">
           <button class="slider-arrow" data-slider-prev aria-label="Предыдущие тренеры">←</button>
           <button class="slider-arrow" data-slider-next aria-label="Следующие тренеры">→</button>
