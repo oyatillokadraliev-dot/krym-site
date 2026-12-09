@@ -490,6 +490,7 @@ def client_login():
             client = conn.execute(
                 "SELECT * FROM clients WHERE phone = ?", (phone,)
             ).fetchone()
+
             conn.close()
 
         if client and check_password_hash(client["password_hash"], password):
@@ -595,7 +596,11 @@ def client_book_training(training_id):
     client = conn.execute(
         "SELECT * FROM clients WHERE id = ?", (session["client_id"],)
     ).fetchone()
-
+    if not client:
+        conn.close()
+        session.pop("client_id", None)
+        flash("Сессия устарела. Пожалуйста, войдите в личный кабинет заново.")
+        return redirect(url_for("client_login", next=request.referrer or "/branches"))
     existing = conn.execute(
         "SELECT id FROM bookings WHERE training_id = ? AND client_id = ? AND status != 'cancelled'",
         (training_id, session["client_id"]),
