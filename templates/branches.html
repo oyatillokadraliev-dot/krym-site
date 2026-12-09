@@ -86,15 +86,20 @@
             <h2 class="section-title">Чем заняться в мкр. Бабаевского</h2>
           </div>
         </div>
-
-        <div class="directions-grid" style="border-color: var(--line-on-dark); background: var(--line-on-dark);">
-          {% for d in data.babajka.directions %}
-          <div class="direction-card" style="background: var(--ink-soft);">
-            <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
-            <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
-            <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
+                <div class="slider" data-slider>
+          <div class="directions-grid slider-track" data-slider-track style="border-color: var(--line-on-dark); background: var(--line-on-dark);">
+            {% for d in data.babajka.directions %}
+            <div class="direction-card" style="background: var(--ink-soft); border-color: var(--line-on-dark);">
+              <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
+              <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
+              <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
+            </div>
+            {% endfor %}
           </div>
-          {% endfor %}
+          <div class="slider-controls directions-slider-controls">
+            <button class="slider-arrow" data-slider-prev aria-label="Предыдущие направления" style="border-color: var(--line-on-dark); color: var(--paper);">←</button>
+            <button class="slider-arrow" data-slider-next aria-label="Следующие направления" style="border-color: var(--line-on-dark); color: var(--paper);">→</button>
+          </div>
         </div>
       </div>
     </section>
@@ -334,15 +339,21 @@
         <div class="section-head">
           <span class="section-number">01</span>
           <div>
-            <span class="section-tag" style="color: var(--amber)">Направления</span>
-            <h2 class="section-title">Чем заняться на Началовском шоссе</h2>
+                  <div class="slider" data-slider>
+          <div class="directions-grid slider-track" data-slider-track style="border-color: var(--line-on-dark); background: var(--line-on-dark);">
+            {% for d in data.nachalovskoe.directions %}
+            <div class="direction-card" style="background: var(--ink-soft); border-color: var(--line-on-dark);">
+              <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
+              <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
+              <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="slider-controls directions-slider-controls">
+            <button class="slider-arrow" data-slider-prev aria-label="Предыдущие направления" style="border-color: var(--line-on-dark); color: var(--paper);">←</button>
+            <button class="slider-arrow" data-slider-next aria-label="Следующие направления" style="border-color: var(--line-on-dark); color: var(--paper);">→</button>
           </div>
         </div>
-
-        <div class="directions-grid" style="border-color: var(--line-on-dark); background: var(--line-on-dark);">
-          {% for d in data.nachalovskoe.directions %}
-          <div class="direction-card" style="background: var(--ink-soft);">
-            <span class="direction-num">{{ '%02d' | format(loop.index) }}</span>
             <h3 class="direction-name" style="color: var(--paper);">{{ d.title }}</h3>
             <p class="direction-desc" style="color: rgba(250,248,245,0.6);">{{ d.description }}</p>
           </div>
