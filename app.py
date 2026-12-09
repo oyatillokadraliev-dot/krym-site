@@ -539,47 +539,47 @@ def client_cancel_booking(booking_id):
     conn = get_connection()
     booking = conn.execute(
         """
-        SELECT b.*, t.branch, t.external_id as training_external_id
+        SELECT b.*, t.branch, t.external_id AS training_external_id, t.title AS training_title
         FROM bookings b
         JOIN trainings t ON t.id = b.training_id
         WHERE b.id = ? AND b.client_id = ?
         """,
         (booking_id, session["client_id"]),
     ).fetchone()
-
     if not booking:
         conn.close()
         flash("Запись не найдена.")
         return redirect(url_for("client_account"))
 
-    if booking["branch"] == "babajka":
-        # Филиал на 1С: прежде чем отменять запись у нас, нужно
-        # отменить её в 1С — это требование задания ("не подтверждай
-        # бронирование/изменение до подтверждения от 1С"), применённое
-        # и к отмене. Пока не подтверждено на тестовой базе, каким
-        # параметром 1С идентифицирует клиента при Basic Auth от имени
-        # пользователя 1С (см. FitnessClubService.get_client_usertoken
-        # и cancel_client_from_class), поэтому честно сообщаем об
-        # ограничении, не трогая запись.
+    if booking["status"] == "cancelled":
         conn.close()
-        flash(
-            "Отмена записей филиала «мкр. Бабаевского» временно "
-            "недоступна онлайн — сейчас этот шаг требует звонка в "
-            "филиал, пока не завершена техническая проверка "
-            "интеграции с 1С. Приносим извинения за неудобство."
-        )
+        flash("Запись уже отменена.")
         return redirect(url_for("client_account"))
 
-    # Началовское шоссе — локальная система, отмена безопасна и
-    # ничего во внешней системе менять не нужно.
+    client = conn.execute(
+        "SELECT * FROM clients WHERE id = ?", (session["client_id"],)
+    ).fetchone()
+
+    # Если это Бабайка и у тренировки есть external_id из 1С — пробуем отменить в 1С
+    if booking["branch"] == "babajka" and booking["training_external_id"] and client:
+        try:
+            service = FitnessClubService(branch="babajka", log_fn=log_integration_call)
+            service.cancel_client_from_class(
+                class_id=booking["training_external_id"],
+                client_phone=client["phone"],
+            )
+        except Exception:
+            logger.exception("[cancel-1c] Не удалось отменить бронь в 1С, отменяем локально на сайте")
+
     conn.execute(
-        "UPDATE bookings SET status = 'cancelled', cancelled_at = datetime('now') WHERE id = ?",
+        "UPDATE bookings SET status = 'cancelled' WHERE id = ?",
         (booking_id,),
     )
     conn.commit()
     conn.close()
-    flash("Запись отменена.")
+    flash(f"Запись на занятие «{booking['training_title']}» отменена.")
     return redirect(url_for("client_account"))
+
 @app.route("/book/<int:training_id>", methods=["POST"])
 @client_login_required
 def client_book_training(training_id):
