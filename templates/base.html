@@ -62,9 +62,9 @@
 
   {% with messages = get_flashed_messages() %}
     {% if messages %}
-      <div class="container" style="padding-top: 24px;">
+      <div class="container" style="padding-top: 96px; position: relative; z-index: 50;">
         {% for message in messages %}
-          <div class="auth-flash">{{ message }}</div>
+          <div class="auth-flash" style="margin-bottom: 0;">{{ message }}</div>
         {% endfor %}
       </div>
     {% endif %}
