@@ -633,13 +633,6 @@ def client_book_training(training_id):
         conn.close()
         flash(f"Вы успешно записаны на занятие «{training['title']}» ({training['date']} в {training['start_time']})!")
         return redirect(url_for("client_account"))
-
-        except Exception as exc:
-            conn.close()
-            logger.exception("[booking-1c] Ошибка при записи клиента в 1С")
-            flash(f"Не удалось завершить запись в системе клуба: {exc}")
-            return redirect(url_for("branches"))
-
     # Началовское шоссе — локальная запись
     conn.execute(
         """
