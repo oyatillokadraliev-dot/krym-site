@@ -815,8 +815,8 @@ def admin_trainer_edit(trainer_id):
     conn = get_connection()
     trainer = conn.execute("SELECT * FROM trainers WHERE id=?", (trainer_id,)).fetchone()
     if request.method == "POST":
-new_photo = save_trainer_photo(request.files.get("photo"), request.form["name"])
-photo_path = new_photo if new_photo else (trainer["photo_path"] if trainer else None)
+        new_photo = save_trainer_photo(request.files.get("photo"), request.form["name"])
+        photo_path = new_photo if new_photo else (trainer["photo_path"] if trainer else None)
         conn.execute(
             "UPDATE trainers SET branch=?, name=?, sport=?, bio=?, sort_order=?, photo_path=? WHERE id=?",
             (
