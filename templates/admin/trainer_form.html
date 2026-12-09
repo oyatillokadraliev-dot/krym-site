@@ -3,9 +3,9 @@
 
 {% block content %}
   <h1 class="admin-h1">{{ 'Изменить тренера' if trainer else 'Новый тренер' }}</h1>
-  <p class="admin-subtitle">Фото тренера загружается отдельно и пока не поддерживается формой — только текстовые данные.</p>
+  <p class="admin-subtitle">Заполните данные тренера и при необходимости загрузите фотографию (JPG, PNG или WEBP).</p>
 
-  <form method="post" class="admin-form">
+  <form method="post" enctype="multipart/form-data" class="admin-form">
     <div class="admin-field">
       <label for="branch">Филиал</label>
       <select id="branch" name="branch" required>
@@ -22,6 +22,17 @@
     <div class="admin-field">
       <label for="sport">Направление</label>
       <input type="text" id="sport" name="sport" required value="{{ trainer.sport if trainer else '' }}">
+    </div>
+
+    <div class="admin-field">
+      <label for="photo">Фотография тренера (JPG, PNG, WEBP)</label>
+      <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp">
+      {% if trainer and trainer.photo_path %}
+        {% set preview_src = trainer.photo_path if trainer.photo_path.startswith('http') else url_for('static', filename=trainer.photo_path) %}
+        <div style="margin-top: 12px;">
+          <img src="{{ preview_src }}" alt="{{ trainer.name }}" style="width: 120px; height: 150px; object-fit: cover; object-position: center top; border-radius: 8px; border: 1px solid #ddd;">
+        </div>
+      {% endif %}
     </div>
 
     <div class="admin-field">
