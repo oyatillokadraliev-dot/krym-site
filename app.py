@@ -1,14 +1,14 @@
+import base64
 import json
+import re
 import uuid
 import urllib.request
 import os
 import functools
 import logging
 from datetime import date, timedelta
-
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import check_password_hash, generate_password_hash
-
 from db import get_connection, init_db, log_integration_call
 from integrations.fitness1c import config as fitness1c_config
 from integrations.fitness1c.service import FitnessClubService
@@ -20,48 +20,83 @@ from integrations.fitness1c.client import (
 from integrations.fitness1c.sync import sync_schedule_from_1c
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
+logger = logging.getLogger("app")
+
 TRAINER_UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads", "trainers")
 ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "oyatillokadraliev-dot/krym-site").strip()
 GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
 
+TRANSLIT_MAP = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo",
+    "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+}
+
+
+def _slugify_trainer(name):
+    s = "".join(TRANSLIT_MAP.get(ch, ch) for ch in (name or "").lower().strip())
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s or uuid.uuid4().hex
+
 
 def _upload_to_github(file_bytes, rel_path):
     api_url = f"https://github.com{GITHUB_REPO}/contents/static/{rel_path}"
-    payload = json.dumps({
-        "message": f"Upload trainer photo {rel_path}",
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "User-Agent": "krym-site-uploader",
+    }
+    existing_sha = None
+    try:
+        get_req = urllib.request.Request(api_url + f"?ref={GITHUB_BRANCH}", headers=headers, method="GET")
+        with urllib.request.urlopen(get_req, timeout=15) as resp:
+            existing_data = json.loads(resp.read().decode("utf-8"))
+            existing_sha = existing_data.get("sha")
+    except Exception:
+        pass
+
+    payload_dict = {
+        "message": f"Update trainer photo {rel_path}",
         "content": base64.b64encode(file_bytes).decode("ascii"),
         "branch": GITHUB_BRANCH,
-    }).encode("utf-8")
+    }
+    if existing_sha:
+        payload_dict["sha"] = existing_sha
 
     req = urllib.request.Request(
         api_url,
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {GITHUB_TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "krym-site-uploader",
-        },
+        data=json.dumps(payload_dict).encode("utf-8"),
+        headers=headers,
         method="PUT",
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.status in (200, 201)
 
 
-def save_trainer_photo(file_storage):
+def save_trainer_photo(file_storage, trainer_name=""):
     if not file_storage or not file_storage.filename:
         return None
     ext = file_storage.filename.rsplit(".", 1)[-1].lower() if "." in file_storage.filename else ""
     if ext not in ALLOWED_IMAGE_EXTENSIONS:
         return None
 
-    filename = f"{uuid.uuid4().hex}.{ext}"
+    slug = _slugify_trainer(trainer_name)
+    filename = f"{slug}.jpg"
     rel_path = f"uploads/trainers/{filename}"
     file_bytes = file_storage.read()
 
     os.makedirs(TRAINER_UPLOAD_FOLDER, exist_ok=True)
+    for old_ext in ALLOWED_IMAGE_EXTENSIONS:
+        old_file = os.path.join(TRAINER_UPLOAD_FOLDER, f"{slug}.{old_ext}")
+        if os.path.exists(old_file):
+            os.remove(old_file)
+
     with open(os.path.join(TRAINER_UPLOAD_FOLDER, filename), "wb") as f:
         f.write(file_bytes)
 
@@ -72,6 +107,23 @@ def save_trainer_photo(file_storage):
             logger.exception("[github-upload] Не удалось отправить фото тренера в репозиторий")
 
     return rel_path
+
+
+def sync_trainer_photos_from_disk():
+    if not os.path.isdir(TRAINER_UPLOAD_FOLDER):
+        return
+    conn = get_connection()
+    rows = conn.execute("SELECT id, name FROM trainers").fetchall()
+    for row in rows:
+        slug = _slugify_trainer(row["name"])
+        candidate = os.path.join(TRAINER_UPLOAD_FOLDER, f"{slug}.jpg")
+        if os.path.exists(candidate):
+            conn.execute(
+                "UPDATE trainers SET photo_path=? WHERE id=?",
+                (f"uploads/trainers/{slug}.jpg", row["id"]),
+            )
+    conn.commit()
+    conn.close()
 
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
 
@@ -311,12 +363,12 @@ def fetch_reviews(branch=None, only_published=True):
 def index():
     reviews = fetch_reviews(only_published=True)[:3]
     conn = get_connection()
-    directions = conn.execute(
+    trainers = conn.execute(
         """
-        SELECT title, MIN(description) AS description, MIN(sort_order) AS ord
-        FROM directions
-        GROUP BY title
-        ORDER BY ord
+        SELECT MIN(id) AS id, name, MIN(sport) AS sport, MAX(photo_path) AS photo_path, MIN(sort_order) AS ord
+        FROM trainers
+        GROUP BY name
+        ORDER BY ord, id
         """
     ).fetchall()
     trainers = conn.execute(
@@ -523,6 +575,139 @@ def client_cancel_booking(booking_id):
     conn.close()
     flash("Запись отменена.")
     return redirect(url_for("client_account"))
+@app.route("/book/<int:training_id>", methods=["POST"])
+@client_login_required
+def client_book_training(training_id):
+    conn = get_connection()
+    training = conn.execute(
+        "SELECT * FROM trainings WHERE id = ? AND status = 'scheduled'",
+        (training_id,),
+    ).fetchone()
+    if not training:
+        conn.close()
+        flash("Занятие не найдено или уже отменено.")
+        return redirect(url_for("branches"))
+
+    client = conn.execute(
+        "SELECT * FROM clients WHERE id = ?", (session["client_id"],)
+    ).fetchone()
+
+    existing = conn.execute(
+        "SELECT id FROM bookings WHERE training_id = ? AND client_id = ? AND status != 'cancelled'",
+        (training_id, session["client_id"]),
+    ).fetchone()
+    if existing:
+        conn.close()
+        flash("Вы уже записаны на это занятие.")
+        return redirect(url_for("client_account"))
+
+    if training["branch"] == "babajka":
+        if not training["booking_online"]:
+            conn.close()
+            flash("Онлайн-запись на это занятие недоступна.")
+            return redirect(url_for("branches"))
+        try:
+            service = FitnessClubService(branch="babajka", log_fn=log_integration_call)
+            usertoken = service.get_client_usertoken(client["phone"], client["name"])
+            if not usertoken:
+                conn.close()
+                flash(
+                    "Не удалось найти вашу карту в базе клуба «мкр. Бабаевского» по номеру телефона. "
+                    "Пожалуйста, позвоните администратору: 8 8512 55-13-02."
+                )
+                return redirect(url_for("branches"))
+            ext_booking_id = service.book_client_to_class(
+                usertoken=usertoken,
+                class_id=training["external_id"],
+                idempotency_key=f"site-{training_id}-{client['id']}",
+            )
+            conn.execute(
+                """
+                INSERT INTO bookings (training_id, client_id, status, source, external_id)
+                VALUES (?, ?, 'confirmed', 'site', ?)
+                """,
+                (training_id, client["id"], str(ext_booking_id or "")),
+            )
+            conn.commit()
+            conn.close()
+            flash(f"Вы успешно записаны на занятие «{training['title']}» ({training['date']} в {training['start_time']})!")
+            return redirect(url_for("client_account"))
+        except Exception as exc:
+            conn.close()
+            logger.exception("[booking-1c] Ошибка при записи клиента в 1С")
+            flash(f"Не удалось завершить запись в системе клуба: {exc}")
+            return redirect(url_for("branches"))
+
+    # Началовское шоссе — локальная запись
+    conn.execute(
+        """
+        INSERT INTO bookings (training_id, client_id, status, source)
+        VALUES (?, ?, 'confirmed', 'site')
+        """,
+        (training_id, client["id"]),
+    )
+    conn.commit()
+    conn.close()
+    flash(f"Вы успешно записаны на занятие «{training['title']}»!")
+    return redirect(url_for("client_account"))
+
+
+@app.route("/book/schedule/<int:item_id>", methods=["POST"])
+@client_login_required
+def client_book_schedule_item(item_id):
+    """Запись на регулярное занятие из расписания Началовского шоссе."""
+    conn = get_connection()
+    item = conn.execute(
+        "SELECT * FROM schedule_items WHERE id = ?", (item_id,)
+    ).fetchone()
+    if not item:
+        conn.close()
+        flash("Занятие не найдено.")
+        return redirect(url_for("branches"))
+
+    # Подбираем ближайшую дату (завтра) и создаём/находим слот в trainings
+    target_date = (date.today() + timedelta(days=1)).isoformat()
+    start_time = item["time_range"].split("–")[0].split(",")[0].strip()
+    ext_key = f"sched-{item['id']}-{target_date}"
+
+    training = conn.execute(
+        "SELECT * FROM trainings WHERE branch = ? AND external_id = ?",
+        (item["branch"], ext_key),
+    ).fetchone()
+    if not training:
+        conn.execute(
+            """
+            INSERT INTO trainings (branch, sport, title, date, start_time, status, source, external_id, booking_online)
+            VALUES (?, ?, ?, ?, ?, 'scheduled', 'site', ?, 1)
+            """,
+            (item["branch"], item["class_name"], item["class_name"], target_date, start_time, ext_key),
+        )
+        conn.commit()
+        training = conn.execute(
+            "SELECT * FROM trainings WHERE branch = ? AND external_id = ?",
+            (item["branch"], ext_key),
+        ).fetchone()
+
+    existing = conn.execute(
+        "SELECT id FROM bookings WHERE training_id = ? AND client_id = ? AND status != 'cancelled'",
+        (training["id"], session["client_id"]),
+    ).fetchone()
+    if existing:
+        conn.close()
+        flash("Вы уже записаны на это занятие.")
+        return redirect(url_for("client_account"))
+
+    conn.execute(
+        """
+        INSERT INTO bookings (training_id, client_id, status, source)
+        VALUES (?, ?, 'confirmed', 'site')
+        """,
+        (training["id"], session["client_id"]),
+    )
+    conn.commit()
+    conn.close()
+    flash(f"Вы записаны на занятие «{item['class_name']}» ({target_date} в {start_time})!")
+    return redirect(url_for("client_account"))
 
 
 # --------------------------------------------------------------------------
@@ -604,7 +789,7 @@ def admin_trainers():
 @login_required
 def admin_trainer_new():
     if request.method == "POST":
-        photo_path = save_trainer_photo(request.files.get("photo"))
+        photo_path = save_trainer_photo(request.files.get("photo"), request.form["name"])
         conn = get_connection()
         conn.execute(
             "INSERT INTO trainers (branch, name, sport, bio, sort_order, photo_path) VALUES (?, ?, ?, ?, ?, ?)",
@@ -630,8 +815,8 @@ def admin_trainer_edit(trainer_id):
     conn = get_connection()
     trainer = conn.execute("SELECT * FROM trainers WHERE id=?", (trainer_id,)).fetchone()
     if request.method == "POST":
-        new_photo = save_trainer_photo(request.files.get("photo"))
-        photo_path = new_photo if new_photo else (trainer["photo_path"] if trainer else None)
+new_photo = save_trainer_photo(request.files.get("photo"), request.form["name"])
+photo_path = new_photo if new_photo else (trainer["photo_path"] if trainer else None)
         conn.execute(
             "UPDATE trainers SET branch=?, name=?, sport=?, bio=?, sort_order=?, photo_path=? WHERE id=?",
             (
@@ -1077,6 +1262,13 @@ init_db()
 try:
     from seed import seed
     seed()
+    try:
+    from seed import seed
+    seed()
+    sync_trainer_photos_from_disk()
+except Exception:
+    logger.exception("[seed] Не удалось выполнить автозаполнение БД при старте приложения")
+
 except Exception:
     logger.exception("[seed] Не удалось выполнить автозаполнение БД при старте приложения")
 
