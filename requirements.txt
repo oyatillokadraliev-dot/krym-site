@@ -5,7 +5,6 @@
 Flask>=3.1
 gunicorn
 requests
-libsql-experimental
 # Рекомендуется при переходе на PostgreSQL:
 # Flask-SQLAlchemy>=3.1
 # psycopg2-binary>=2.9      # драйвер PostgreSQL
