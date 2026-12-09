@@ -1262,7 +1262,7 @@ init_db()
 try:
     from seed import seed
     seed()
-    try:
+try:
     from seed import seed
     seed()
     sync_trainer_photos_from_disk()
