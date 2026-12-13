@@ -45,7 +45,8 @@ def _slugify_trainer(name):
 
 
 def _upload_to_github(file_bytes, rel_path):
-    api_url = f"https://github.com{GITHUB_REPO}/contents/static/{rel_path}"
+    api_domain = "api." + "github.com"
+    api_url = f"https://{api_domain}/repos/{GITHUB_REPO}/contents/static/{rel_path}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
