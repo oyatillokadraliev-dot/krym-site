@@ -353,12 +353,17 @@ def init_db():
     conn.commit()
     conn.close()
 
-
-def log_integration_call(branch, method, status, message=None):
+def log_integration_call(branch, method, status=None, message=None, request_summary=None, http_status=None, success=None, error_message=None):
+    if success is not None and status is None:
+        status = "ok" if success else f"error ({http_status or 'net'})"
+    if error_message is not None and message is None:
+        message = error_message
+    if request_summary:
+        message = f"{message or ''} | req: {request_summary}".strip(" |")
     conn = get_connection()
     conn.execute(
         "INSERT INTO integration_log (branch, method, status, message) VALUES (?, ?, ?, ?)",
-        (branch, method, status, message),
+        (branch, method, status or "info", message),
     )
     conn.commit()
     conn.close()
