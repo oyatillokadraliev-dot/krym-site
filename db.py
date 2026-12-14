@@ -130,6 +130,8 @@ class TursoCursor:
         return res
 
 
+_TURSO_SESSION = requests.Session()
+
 class TursoConnection:
     def __init__(self, url, token):
         http_url = url.replace("libsql://", "https://").rstrip("/")
@@ -140,11 +142,11 @@ class TursoConnection:
         }
 
     def _send_pipeline(self, requests_list):
-        resp = requests.post(
+        resp = _TURSO_SESSION.post(
             self._endpoint,
             headers=self._headers,
             json={"requests": requests_list},
-            timeout=20,
+            timeout=15,
         )
         resp.raise_for_status()
         data = resp.json()
