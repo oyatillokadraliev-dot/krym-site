@@ -219,7 +219,7 @@ import time
 _LAST_1C_SYNC_TS = 0.0
 
 def _try_sync_babajka_schedule_from_1c():
-     global _LAST_1C_SYNC_TS
+    global _LAST_1C_SYNC_TS
     if time.time() - _LAST_1C_SYNC_TS < 900:  # не чаще 1 раза в 15 минут
         return True, "cached"
 
