@@ -2324,3 +2324,48 @@ main > .container > .flash-stack {
     z-index: 110 !important;
   }
 }
+/* ===========================================================
+   Фотографии и карусели (зал, бассейн, гостиница, филиалы, отдых)
+=========================================================== */
+.photo-gallery-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.68) 0%, rgba(10, 10, 10, 0.05) 55%);
+  z-index: 1;
+  pointer-events: none;
+}
+.photo-gallery-caption {
+  position: relative;
+  z-index: 2;
+}
+
+.photo-block-gym-1 { background: url('../img/gym-1.jpg') center/cover no-repeat; }
+.photo-block-gym-2 { background: url('../img/gym-2.jpg') center/cover no-repeat; }
+.photo-block-gym-3 { background: url('../img/gym-3.jpg') center/cover no-repeat; }
+
+.photo-block-pool-1 { background: url('../img/pool-1.jpg') center/cover no-repeat; }
+.photo-block-pool-2 { background: url('../img/pool-2.jpg') center/cover no-repeat; }
+.photo-block-pool-3 { background: url('../img/pool-3.jpg') center/cover no-repeat; }
+
+.photo-block-hotel-1 { background: url('../img/hotel-1.jpg') center/cover no-repeat; }
+.photo-block-hotel-2 { background: url('../img/hotel-2.jpg') center/cover no-repeat; }
+.photo-block-hotel-3 { background: url('../img/hotel-3.jpg') center/cover no-repeat; }
+
+.photo-block-babajka-1 { background: url('../img/babajka-1.jpg') center/cover no-repeat; }
+.photo-block-babajka-2 { background: url('../img/babajka-2.jpg') center/cover no-repeat; }
+.photo-block-babajka-3 { background: url('../img/babajka-3.jpg') center/cover no-repeat; }
+
+.photo-block-nachalovskoe-1 { background: url('../img/nachalovskoe-1.jpg') center/cover no-repeat; }
+.photo-block-nachalovskoe-2 { background: url('../img/nachalovskoe-2.jpg') center/cover no-repeat; }
+.photo-block-nachalovskoe-3 { background: url('../img/nachalovskoe-3.jpg') center/cover no-repeat; }
+
+.photo-block-sauna { background: url('../img/sauna.jpg') center/cover no-repeat; }
+.photo-block-solarium { background: url('../img/solarium.jpg') center/cover no-repeat; }
+.photo-block-rest { background: url('../img/rest.jpg') center/cover no-repeat; }
+
+@media (max-width: 768px) {
+  .photo-gallery {
+    height: 300px !important;
+  }
+}
