@@ -209,6 +209,18 @@
         index = (index + 1) % slides.length;
         render();
       });
+    var touchStartX = 0;
+    root.addEventListener('touchstart', function (e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    root.addEventListener('touchend', function (e) {
+      var diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff < 0 && next) next.click();
+        else if (diff > 0 && prev) prev.click();
+      }
+    }, { passive: true });
 
       render();
     });
