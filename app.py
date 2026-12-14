@@ -215,8 +215,14 @@ def fetch_schedule(branch):
 # Филиал Началовское шоссе этот код не использует вообще: он по-прежнему
 # работает через fetch_schedule()/schedule_items выше, без изменений.
 # --------------------------------------------------------------------------
+import time
+_LAST_1C_SYNC_TS = 0.0
 
 def _try_sync_babajka_schedule_from_1c():
+     global _LAST_1C_SYNC_TS
+    if time.time() - _LAST_1C_SYNC_TS < 900:  # не чаще 1 раза в 15 минут
+        return True, "cached"
+
     """
     Пытается обновить локальную копию расписания Бабайки свежими данными
     из 1С. НИКОГДА не поднимает исключение наружу — любая ошибка (1С не
@@ -265,6 +271,7 @@ def _try_sync_babajka_schedule_from_1c():
         "[fitness1c] Синхронизация расписания Бабайки: создано=%s, обновлено=%s, отменено=%s, ошибок=%s",
         stats["created"], stats["updated"], stats["canceled"], stats["failed"],
     )
+    _LAST_1C_SYNC_TS = time.time()
     return True, "ok"
 
 
