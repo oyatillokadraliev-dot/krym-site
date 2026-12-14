@@ -142,12 +142,22 @@ class TursoConnection:
         }
 
     def _send_pipeline(self, requests_list):
-        resp = _TURSO_SESSION.post(
-            self._endpoint,
-            headers=self._headers,
-            json={"requests": requests_list},
-            timeout=15,
-        )
+        global _TURSO_SESSION
+        try:
+            resp = _TURSO_SESSION.post(
+                self._endpoint,
+                headers=self._headers,
+                json={"requests": requests_list},
+                timeout=15,
+            )
+        except requests.RequestException:
+            _TURSO_SESSION = requests.Session()
+            resp = _TURSO_SESSION.post(
+                self._endpoint,
+                headers=self._headers,
+                json={"requests": requests_list},
+                timeout=15,
+            )
         resp.raise_for_status()
         data = resp.json()
         results = []
