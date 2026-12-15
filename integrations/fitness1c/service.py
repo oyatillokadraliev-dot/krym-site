@@ -170,3 +170,35 @@ class FitnessClubService:
             "Метод передачи отметки посещаемости в 1С не подтверждён "
             "документацией api3 однозначно."
         )
+    def create_club_card_order(self, client_phone, client_name, card_title, price_rub):
+        client = self._get_client()
+        try:
+            client.request(
+                method_name="create_client",
+                http_method="POST",
+                path="/clients",
+                json_body={
+                    "phone": client_phone,
+                    "name": client_name,
+                    "first_name": client_name,
+                    "club_id": config.get_club_id(),
+                },
+                idempotent=False,
+            )
+        except Exception:
+            pass
+
+        return client.request(
+            method_name="club_card_sale",
+            http_method="POST",
+            path="/sales",
+            json_body={
+                "club_id": config.get_club_id(),
+                "client_phone": client_phone,
+                "client_name": client_name,
+                "title": card_title,
+                "amount": price_rub,
+                "payment_type": "cash_on_site",
+            },
+            idempotent=False,
+        )
