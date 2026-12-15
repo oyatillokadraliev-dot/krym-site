@@ -717,6 +717,43 @@ def client_book_schedule_item(item_id):
     flash(f"Вы записаны на занятие «{item['class_name']}» ({target_date} в {start_time})!")
     return redirect(url_for("client_account"))
 
+@app.route("/buy-club-card", methods=["POST"])
+@client_login_required
+def client_buy_club_card():
+    card_title = request.form.get("card_title", "Клубная карта").strip()
+    card_id = request.form.get("card_id", "")
+    price_map = {"card_1m": 8000, "card_3m": 18000, "card_6m": 28000, "card_12m": 38000}
+    price_rub = price_map.get(card_id, 0)
+
+    conn = get_connection()
+    client = conn.execute("SELECT * FROM clients WHERE id = ?", (session["client_id"],)).fetchone()
+    if not client:
+        conn.close()
+        session.pop("client_id", None)
+        return redirect(url_for("client_login"))
+
+    sent_to_1c = False
+    try:
+        service = FitnessClubService(branch="babajka", log_fn=log_integration_call)
+        service.create_club_card_order(
+            client_phone=client["phone"],
+            client_name=client["name"],
+            card_title=card_title,
+            price_rub=price_rub,
+        )
+        sent_to_1c = True
+    except Exception:
+        logger.exception("[club-card-1c] Не удалось отправить заявку на клубную карту в 1С")
+
+    log_integration_call(
+        "babajka",
+        "club_card_order",
+        "ok" if sent_to_1c else "saved_locally",
+        f"{card_title} | Клиент: {client['name']} ({client['phone']})",
+    )
+    conn.close()
+    flash(f"Заявка на «{card_title}» оформлена! Оплатить карту можно на кассе филиала (Бульварная, 21).")
+    return redirect(url_for("client_account"))
 
 # --------------------------------------------------------------------------
 # Авторизация администратора
