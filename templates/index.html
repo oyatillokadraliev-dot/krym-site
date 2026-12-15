@@ -137,33 +137,35 @@
         </p>
       </div>
 
-      <div class="directions-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-        <div class="direction-card" style="min-height: 200px;">
-          <span class="direction-num">Абонемент</span>
-          <h3 class="direction-name">1 месяц</h3>
-          <div style="font-family: var(--font-display); font-size: 32px; color: var(--amber-deep); margin-top: auto;">8 000 ₽</div>
+           <div class="club-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px;">
+        {% set club_cards = [
+          {'id': 'card_1m', 'period': '1 месяц', 'price': '8 000 ₽', 'desc': 'Полный доступ: бассейн, тренажёрный зал и зал единоборств'},
+          {'id': 'card_3m', 'period': '3 месяца', 'price': '18 000 ₽', 'desc': 'Безлимитное посещение всех зон на 90 дней'},
+          {'id': 'card_6m', 'period': '6 месяцев', 'price': '28 000 ₽', 'desc': 'Полгода без ограничений во все залы и бассейн'},
+          {'id': 'card_12m', 'period': '12 месяцев', 'price': '38 000 ₽', 'desc': 'Годовая карта на все зоны клуба'}
+        ] %}
+        {% for card in club_cards %}
+        <div class="club-card-item" style="background: linear-gradient(145deg, #161616 0%, #24201a 100%); color: var(--paper); border: 1px solid rgba(212, 163, 89, 0.38); border-radius: var(--radius-l); padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; min-height: 240px; box-shadow: 0 12px 30px rgba(0,0,0,0.14);">
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px;">Клубная карта</div>
+            <h3 style="font-family: var(--font-display); font-size: 28px; margin: 0 0 10px; color: var(--paper);">{{ card.period }}</h3>
+            <p style="font-size: 13px; line-height: 1.5; color: rgba(250, 248, 245, 0.72); margin: 0 0 20px;">{{ card.desc }}</p>
+          </div>
+          <div>
+            <div style="font-family: var(--font-display); font-size: 32px; color: var(--amber); margin-bottom: 16px;">{{ card.price }}</div>
+            {% if session.get('client_id') %}
+              <form method="post" action="{{ url_for('client_buy_club_card') }}" style="margin: 0;">
+                <input type="hidden" name="card_id" value="{{ card.id }}">
+                <input type="hidden" name="card_title" value="Клубная карта · {{ card.period }} ({{ card.price }})">
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Оформить (оплата на месте)</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('client_register', next='/#club-cards') }}" class="btn btn-primary" style="width: 100%; justify-content: center;">Оформить карту</a>
+            {% endif %}
+          </div>
         </div>
-        <div class="direction-card" style="min-height: 200px;">
-          <span class="direction-num">Абонемент</span>
-          <h3 class="direction-name">3 месяца</h3>
-          <div style="font-family: var(--font-display); font-size: 32px; color: var(--amber-deep); margin-top: auto;">18 000 ₽</div>
-        </div>
-        <div class="direction-card" style="min-height: 200px;">
-          <span class="direction-num">Абонемент</span>
-          <h3 class="direction-name">6 месяцев</h3>
-          <div style="font-family: var(--font-display); font-size: 32px; color: var(--amber-deep); margin-top: auto;">28 000 ₽</div>
-        </div>
-        <div class="direction-card" style="min-height: 200px;">
-          <span class="direction-num">Выгодно</span>
-          <h3 class="direction-name">12 месяцев</h3>
-          <div style="font-family: var(--font-display); font-size: 32px; color: var(--amber-deep); margin-top: auto;">38 000 ₽</div>
-        </div>
+        {% endfor %}
       </div>
-
-      <div class="directions-cta" style="margin-top: 36px;">
-        <a href="tel:+78512551302" class="btn btn-dark">Оформить по телефону: 8 8512 55-13-02</a>
-      </div>
-    </div>
   </section>
 
  <!-- ============ НАПРАВЛЕНИЯ ============ -->
